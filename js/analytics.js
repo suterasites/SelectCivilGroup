@@ -73,7 +73,14 @@
   }
 
   // ---- Google Ads destination + call-from-ads number swap ----
-  window.gtag("config", ADS_ID);
+  // Since 2026-12-08 every page configures AW-17941564943 in its own inline
+  // <head> snippet (Google checks for the Ads tag in the raw <head> when it
+  // verifies the call-asset phone number against the domain). Configure it here
+  // only if a page lacks that line, so no page sends the Ads page_view twice.
+  var adsInline = (window.dataLayer || []).some(function (a) {
+    return a && a[0] === "config" && a[1] === ADS_ID;
+  });
+  if (!adsInline) window.gtag("config", ADS_ID);
   window.gtag("config", ADS_CONV.call_forward, { phone_conversion_number: PHONE_DISPLAY });
 
   // ---- Microsoft Clarity (heatmaps + session recordings) ----
