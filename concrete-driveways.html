@@ -192,6 +192,100 @@
     .stripe-texture::before { content: ''; position: absolute; inset: 0; background-image: repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(255,255,255,0.015) 3px, rgba(255,255,255,0.015) 4px); pointer-events: none; z-index: 1; }
     .svc-card img { transition: transform 0.5s ease; }
     .svc-card:hover img { transform: scale(1.05); }
+
+    /* Hero: call button + short quote form in the first screen (2026-12-08, Google Ads
+       driveways landing page). Same pattern as the homepage hero (2026-11-30).
+       Phone: head, call, form, then the paragraph, in normal flow so the call button and
+       the form both land before the fold. 1024px+: copy 7fr / form 5fr. */
+    .dw-hero__grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "head" "call" "form" "lede";
+      row-gap: 1.25rem;
+      align-items: start;
+      padding-top: 2rem;
+      padding-bottom: 3rem;
+    }
+    .dw-hero__head { grid-area: head; }
+    .dw-hero__call { grid-area: call; }
+    .dw-hero__lede { grid-area: lede; line-height: 1.7; }
+    .hero-quote { grid-area: form; scroll-margin-top: 6rem; }
+    .dw-hero__call-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      width: 100%;
+      padding: 0.875rem 1.5rem;
+      font-size: 1rem;
+      text-decoration: none;
+    }
+    .dw-hero__hours { margin-top: 0.5rem; font-size: 0.8125rem; color: #d4d4d8; text-align: center; }
+    .hero-quote {
+      background: #ffffff;
+      border: 1px solid rgba(0,0,0,0.1);
+      padding: 1.25rem;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 16px 40px rgba(0,0,0,0.28);
+    }
+    .hero-quote__title { font-weight: 800; font-size: 1.25rem; line-height: 1.1; letter-spacing: -0.02em; text-transform: uppercase; color: #0a0a0a; }
+    .hero-quote__sub { margin-top: 0.25rem; margin-bottom: 1rem; font-size: 0.875rem; line-height: 1.5; color: #52525b; }
+    .hero-quote form { display: grid; gap: 0.75rem; }
+    .hero-quote__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.75rem; }
+    .hero-quote label {
+      display: block;
+      margin-bottom: 0.375rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #0a0a0a;
+    }
+    /* 16px stops iOS zooming the page when a field takes focus */
+    .hero-quote input,
+    .hero-quote select {
+      display: block;
+      width: 100%;
+      font: inherit;
+      font-size: 16px;
+      line-height: 1.25;
+      padding: 0.625rem 0.75rem;
+      color: #0a0a0a;
+      background-color: #ffffff;
+      border: 1px solid rgba(0,0,0,0.18);
+      border-radius: 0;
+      transition: border-color 0.2s ease;
+    }
+    .hero-quote select {
+      -webkit-appearance: none;
+      appearance: none;
+      padding-right: 2rem;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230a0a0a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+    }
+    .hero-quote input::placeholder { color: #71717a; }
+    .hero-quote input:focus,
+    .hero-quote select:focus { outline: none; border-color: #d4912a; }
+    .hero-quote__submit { width: 100%; padding: 0.875rem 1rem; font-size: 0.9375rem; border: 0; cursor: pointer; }
+    .hero-quote__note { font-size: 0.75rem; line-height: 1.5; color: #71717a; text-align: center; }
+    @media (min-width: 640px) {
+      .dw-hero__call-btn { width: auto; }
+      .dw-hero__hours { text-align: left; }
+    }
+    @media (min-width: 1024px) {
+      .dw-hero__grid {
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        grid-template-areas: "head form" "lede form" "call form";
+        column-gap: 4rem;
+        row-gap: 1.5rem;
+        align-items: center;
+        padding-top: 4rem;
+        padding-bottom: 4rem;
+      }
+      .dw-hero__head, .dw-hero__lede, .dw-hero__call { align-self: start; }
+      .dw-hero__head { align-self: end; }
+      .hero-quote { padding: 1.75rem; }
+    }
   </style>
   <!-- Analytics + lead tracking (Sutera Sites) -->
   <script defer src="/js/analytics.js"></script>
@@ -357,22 +451,70 @@
     </nav>
 
     <!-- ========== HERO ========== -->
-    <section class="relative">
-      <div class="relative overflow-hidden" style="height: 460px;">
+    <!-- Call button and a short quote form in the first screen (2026-12-08): this page is
+         the Google Ads landing page for the driveways campaign. On a phone the paragraph sits
+         below the form so the call button and the form both land before the fold; from
+         1024px it is copy left, form right. The form posts to the same Formspree form with
+         _next=/thank-you and data-no-lead, so the Google Ads "Request quote" conversion and
+         GA4 generate_lead each fire once, on the thank-you page (js/analytics.js). -->
+    <section class="relative overflow-hidden">
+      <div class="absolute inset-0">
         <img src="Assets/concrete-driveways.jpeg" alt="Concrete driveway poured by Select Civil Group in the Geelong region" width="1600" height="900" class="w-full h-full object-cover" fetchpriority="high">
         <div class="absolute inset-0 bg-black/60"></div>
         <div class="absolute inset-0 bg-gradient-to-t from-dark-950 via-transparent to-transparent"></div>
-        <div class="absolute inset-0 flex items-center">
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-            <div class="accent-bar mb-4"></div>
-            <p class="text-brand-500 text-xs font-bold uppercase tracking-widest mb-3">Concrete Services</p>
-            <h1 class="heading-xl text-4xl sm:text-5xl md:text-6xl text-white mb-4 max-w-3xl">Concrete Driveways</h1>
-            <p class="text-gray-300 text-lg max-w-2xl" style="line-height: 1.7;">Plain, exposed aggregate and coloured concrete driveways and crossovers for homes and businesses across Geelong and the Bellarine. Built for the weight of daily use, with drainage done right. Quotes back within 24 hours.</p>
-            <div class="flex flex-col sm:flex-row gap-3 mt-6">
-              <a href="#contact" class="btn-fill px-7 py-3 text-sm">Get a Free Quote</a>
-              <a href="tel:0483092615" class="btn-outline px-7 py-3 text-sm">Call 0483 092 615</a>
+      </div>
+      <div class="dw-hero__grid relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div class="dw-hero__head">
+          <div class="accent-bar mb-4"></div>
+          <p class="text-brand-500 text-xs font-bold uppercase tracking-widest mb-3">Geelong - Bellarine - Torquay</p>
+          <h1 class="heading-xl text-4xl sm:text-5xl md:text-6xl text-white max-w-3xl">Concrete Driveways</h1>
+        </div>
+
+        <div class="dw-hero__call">
+          <a href="tel:0483092615" class="btn-outline dw-hero__call-btn"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>Call 0483 092 615</a>
+          <p class="dw-hero__hours">Monday - Friday, 7am - 5pm</p>
+        </div>
+
+        <p class="dw-hero__lede text-gray-300 text-lg max-w-2xl">Plain, exposed aggregate and coloured concrete driveways and crossovers for homes and businesses across Geelong and the Bellarine. Built for the weight of daily use, with drainage done right. Quotes back within 24 hours.</p>
+
+        <div id="quick-quote" class="hero-quote">
+          <p class="hero-quote__title">Free driveway quote</p>
+          <p class="hero-quote__sub">We reply within 24 hours on business days.</p>
+          <form action="https://formspree.io/f/xdawnnyp" method="POST" data-no-lead>
+            <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+            <input type="hidden" name="_next" value="https://selectcivilgroup.com.au/thank-you">
+            <input type="hidden" name="_subject" value="New enquiry from selectcivilgroup.com.au - Concrete Driveways quick quote">
+            <input type="hidden" name="_source_page" value="concrete-driveways.html (hero quick quote)">
+            <input type="hidden" name="service" value="concrete-driveways">
+            <div class="hero-quote__row">
+              <div>
+                <label for="dq-name">Name</label>
+                <input type="text" id="dq-name" name="name" required autocomplete="name" placeholder="Your name">
+              </div>
+              <div>
+                <label for="dq-phone">Phone</label>
+                <input type="tel" id="dq-phone" name="phone" required autocomplete="tel" inputmode="tel" placeholder="04XX XXX XXX">
+              </div>
             </div>
-          </div>
+            <div class="hero-quote__row">
+              <div>
+                <label for="dq-suburb">Suburb</label>
+                <input type="text" id="dq-suburb" name="suburb" required autocomplete="address-level2" placeholder="Your suburb">
+              </div>
+              <div>
+                <label for="dq-finish">Finish</label>
+                <select id="dq-finish" name="driveway_finish">
+                  <option value="">Not sure yet</option>
+                  <option value="plain">Plain concrete</option>
+                  <option value="exposed-aggregate">Exposed aggregate</option>
+                  <option value="coloured">Coloured concrete</option>
+                  <option value="crossover-only">Crossover only</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn-fill hero-quote__submit">Get my driveway quote</button>
+            <p class="hero-quote__note">No obligation. We call you back to book a site walk.</p>
+          </form>
         </div>
       </div>
     </section>
@@ -698,7 +840,7 @@
       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
       Call
     </a>
-    <a href="#contact" class="flex items-center justify-center gap-2 bg-brand-500 text-dark-950 text-sm font-bold uppercase tracking-wider py-3 rounded-md hover:bg-brand-400" style="transition: background-color 0.2s ease;" aria-label="Get a quote from Select Civil Group">
+    <a href="#quick-quote" class="flex items-center justify-center gap-2 bg-brand-500 text-dark-950 text-sm font-bold uppercase tracking-wider py-3 rounded-md hover:bg-brand-400" style="transition: background-color 0.2s ease;" aria-label="Get a quote from Select Civil Group">
       Get a Quote
     </a>
   </div>

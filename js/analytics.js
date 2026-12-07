@@ -9,6 +9,9 @@
  *                   plus the call-from-ads forwarding number swap
  *   - Clarity     : click_to_call + generate_lead, once a Clarity project ID is
  *                   pasted below
+ *   - Attribution : visitors from a Google ad get source / gclid / landing_page
+ *                   hidden fields on every Formspree form for the session, and
+ *                   "(Google Ad)" on the enquiry email subject
  *
  * Count each lead once. The GA4 click_to_call event comes from the inline
  * SUTERA_LEAD_EVENTS snippet in each page <head>, so it is NOT sent from here
@@ -92,7 +95,50 @@
     try { window.gtag("event", "conversion", { send_to: sendTo }); } catch (e) {}
   }
 
+  // ---- Ad-click attribution on enquiries (added 2026-12-08, driveways campaign) ----
+  // A visitor who lands from a Google ad carries gclid (auto-tagging is on) or
+  // gbraid/wbraid. Remember it for the session, so an enquiry sent from ANY page
+  // they reach afterwards carries source / gclid / landing_page fields (same field
+  // names as the Defiant site, which the Formspree poller logs into the CRM lead
+  // file), and its email subject ends "(Google Ad)" so Andrew can see it too.
+  // The gclid is what an offline "won job" import would need later.
+  var ATTR_KEY = "scg_attr";
+  var attr = null;
+  try { attr = JSON.parse(window.sessionStorage.getItem(ATTR_KEY) || "null"); } catch (e) {}
+  if (!attr) {
+    try {
+      var qs = new URLSearchParams(location.search);
+      var clickId = qs.get("gclid") || qs.get("gbraid") || qs.get("wbraid") || "";
+      if (clickId || qs.get("utm_source")) {
+        attr = {
+          source: clickId ? "google-ads" : qs.get("utm_source"),
+          campaign: qs.get("utm_campaign") || "",
+          gclid: clickId,
+          landing_page: location.pathname
+        };
+        try { window.sessionStorage.setItem(ATTR_KEY, JSON.stringify(attr)); } catch (e) {}
+      }
+    } catch (e) {}
+  }
+
+  function tagForm(form) {
+    if (!attr) return;
+    Object.keys(attr).forEach(function (k) {
+      if (!attr[k] || form.querySelector('input[name="' + k + '"]')) return;
+      var i = document.createElement("input");
+      i.type = "hidden"; i.name = k; i.value = attr[k];
+      form.appendChild(i);
+    });
+    var subj = form.querySelector('input[name="_subject"]');
+    if (subj && attr.source === "google-ads" && !/\(Google Ad\)$/.test(subj.value)) {
+      subj.value = subj.value + " (Google Ad)";
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    // 0. Label enquiries from ad clicks (see above). Formspree forms only.
+    document.querySelectorAll('form[action*="formspree"]').forEach(tagForm);
+
     // 1. Click-to-call: any tel: link. Google Ads conversion (+ Clarity).
     document.querySelectorAll('a[href^="tel:"]').forEach(function (a) {
       a.addEventListener("click", function () {
